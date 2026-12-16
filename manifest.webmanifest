@@ -1,0 +1,10 @@
+{
+  "name": "Shadow Stories Studio",
+  "short_name": "Shadow Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0f",
+  "theme_color": "#101014",
+  "description": "Mobile-first video production control centre",
+  "icons": []
+}
