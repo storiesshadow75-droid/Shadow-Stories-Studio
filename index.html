@@ -1,24 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101014"><meta name="description" content="Shadow Stories Studio mobile production dashboard">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="description" content="Shadow Stories Studio mobile production dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
 <title>Shadow Stories Studio</title>
 </head>
 <body>
-<header class="topbar"><div><div class="brand">SHADOW <span>STUDIO</span></div><div class="sub">PRODUCTION CONTROL CENTRE</div></div><button id="installBtn" class="ghost" hidden>Install</button><div class="avatar">SS</div></header>
-<main>
-<section class="welcome"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>Make the next story<br><span>impossible to ignore.</span></h1><p class="muted">One control centre. Two ways to produce.</p></div><div class="orb"></div></section>
-<section class="mode-panel panel"><div class="section-head"><div><p class="eyebrow">OPERATING MODE</p><h2>How should Studio work?</h2></div><span class="status-dot">LOCAL PREVIEW</span></div>
-<div class="mode-switch"><button data-mode="director" class="mode active"><b>Director</b><small>You approve key stages</small></button><button data-mode="autopilot" class="mode"><b>Autopilot</b><small>Runs within your rules</small></button></div>
-<p id="modeNote" class="note">Director mode: work pauses at approval gates. Final publishing always stays with you.</p></section>
-<section class="section-head projects-head"><div><p class="eyebrow">WORKSPACE</p><h2>Your projects</h2></div><button id="newProject" class="primary">＋ New project</button></section>
-<div id="projects" class="projects"></div>
-<section class="panel activity"><div class="section-head"><div><p class="eyebrow">SYSTEM FEED</p><h2>Recent activity</h2></div></div><div id="activityList"></div></section>
+<header class="topbar">
+  <button id="homeBtn" class="brand-button" aria-label="Go to dashboard"><span class="brand">SHADOW <b>STUDIO</b></span><span class="sub">PRODUCTION CONTROL CENTRE</span></button>
+  <button id="installBtn" class="ghost" hidden>Install</button>
+  <div class="avatar">SS</div>
+</header>
+<main id="main">
+  <section id="dashboardView" class="view">
+    <section class="welcome"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>Make the next story<br><span>impossible to ignore.</span></h1><p class="muted">One control centre. Two ways to produce.</p></div><div class="orb"></div></section>
+    <section class="mode-panel panel">
+      <div class="section-head"><div><p class="eyebrow">OPERATING MODE</p><h2>How should Studio work?</h2></div><span class="status-dot">LOCAL WORKSPACE</span></div>
+      <div class="mode-switch">
+        <button data-mode="director" class="mode active"><b>Director</b><small>You approve key stages</small></button>
+        <button data-mode="autopilot" class="mode"><b>Autopilot</b><small>Runs within your rules</small></button>
+      </div>
+      <p id="modeNote" class="note">Director mode: work pauses at approval gates. Final publishing always stays with you.</p>
+    </section>
+    <section class="section-head projects-head"><div><p class="eyebrow">WORKSPACE</p><h2>Your projects</h2></div><button id="newProject" class="primary">＋ New project</button></section>
+    <div id="projects" class="projects"></div>
+  </section>
+
+  <section id="projectView" class="view" hidden>
+    <button class="back-btn" data-go="dashboard">← All projects</button>
+    <div id="projectWorkspace"></div>
+  </section>
+
+  <section id="activityView" class="view" hidden>
+    <div class="page-heading"><p class="eyebrow">SYSTEM FEED</p><h1>Activity</h1><p class="muted">Recent actions saved in this browser.</p></div>
+    <section class="panel"><div id="activityList"></div><p id="emptyActivity" class="muted" hidden>No activity yet.</p></section>
+  </section>
+
+  <section id="settingsView" class="view" hidden>
+    <div class="page-heading"><p class="eyebrow">CONTROL ROOM</p><h1>Settings</h1><p class="muted">Local preferences for this browser.</p></div>
+    <section class="panel setting-row"><div><b>Default operating mode</b><p class="muted">Choose how new sessions open.</p></div><select id="defaultMode"><option value="director">Director</option><option value="autopilot">Autopilot</option></select></section>
+    <section class="panel setting-row"><div><b>Project data</b><p class="muted">Your projects are stored locally in this browser.</p></div><span class="tag">LOCAL</span></section>
+    <section class="panel"><b>Studio status</b><p class="muted">V1.9 workspace interface. AI providers, cloud rendering and YouTube publishing are not connected yet.</p></section>
+    <button id="exportData" class="secondary wide">Export project data</button>
+  </section>
 </main>
-<nav class="bottom-nav"><a class="selected" href="#projects">▦<small>Projects</small></a><a href="#activity">◷<small>Activity</small></a><a href="#settings">⚙<small>Settings</small></a></nav>
-<div id="modal" class="modal" hidden><div class="modal-card"><button id="closeModal" class="close">×</button><p class="eyebrow">NEW PROJECT</p><h2>Create a production</h2><label>Project title<input id="projectTitle" maxlength="80" placeholder="e.g. The World Beneath the Ice"></label><label>Format<select id="projectFormat"><option value="long">Long video · 16:9</option><option value="short">Short · 9:16</option></select></label><button id="createProject" class="primary wide">Create project</button></div></div>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-item selected" data-view="dashboard">▦<small>Projects</small></button>
+  <button class="nav-item" data-view="activity">◷<small>Activity</small></button>
+  <button class="nav-item" data-view="settings">⚙<small>Settings</small></button>
+</nav>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <button id="closeModal" class="close" aria-label="Close">×</button>
+    <p class="eyebrow">NEW PROJECT</p><h2>Create a production</h2>
+    <label>Project title<input id="projectTitle" maxlength="80" placeholder="e.g. The World Beneath the Ice"></label>
+    <label>Format<select id="projectFormat"><option value="long">Long video · 16:9</option><option value="short">Short · 9:16</option></select></label>
+    <button id="createProject" class="primary wide">Create project</button>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body></html>
