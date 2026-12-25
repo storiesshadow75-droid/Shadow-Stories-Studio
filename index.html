@@ -29,32 +29,27 @@
     <section class="section-head projects-head"><div><p class="eyebrow">WORKSPACE</p><h2>Your projects</h2></div><button id="newProject" class="primary">＋ New project</button></section>
     <div id="projects" class="projects"></div>
   </section>
-
   <section id="projectView" class="view" hidden>
     <button class="back-btn" data-go="dashboard">← All projects</button>
     <div id="projectWorkspace"></div>
   </section>
-
   <section id="activityView" class="view" hidden>
     <div class="page-heading"><p class="eyebrow">SYSTEM FEED</p><h1>Activity</h1><p class="muted">Recent actions saved in this browser.</p></div>
     <section class="panel"><div id="activityList"></div><p id="emptyActivity" class="muted" hidden>No activity yet.</p></section>
   </section>
-
   <section id="settingsView" class="view" hidden>
     <div class="page-heading"><p class="eyebrow">CONTROL ROOM</p><h1>Settings</h1><p class="muted">Local preferences for this browser.</p></div>
     <section class="panel setting-row"><div><b>Default operating mode</b><p class="muted">Choose how new sessions open.</p></div><select id="defaultMode"><option value="director">Director</option><option value="autopilot">Autopilot</option></select></section>
     <section class="panel setting-row"><div><b>Project data</b><p class="muted">Your projects are stored locally in this browser.</p></div><span class="tag">LOCAL</span></section>
-    <section class="panel"><b>Studio status</b><p class="muted">V1.9 workspace interface. AI providers, cloud rendering and YouTube publishing are not connected yet.</p></section>
+    <section class="panel"><b>Studio status</b><p class="muted">V1.9.1 workspace interface. AI providers, cloud rendering and YouTube publishing are not connected yet.</p></section>
     <button id="exportData" class="secondary wide">Export project data</button>
   </section>
 </main>
-
 <nav class="bottom-nav" aria-label="Main navigation">
   <button class="nav-item selected" data-view="dashboard">▦<small>Projects</small></button>
   <button class="nav-item" data-view="activity">◷<small>Activity</small></button>
   <button class="nav-item" data-view="settings">⚙<small>Settings</small></button>
 </nav>
-
 <div id="modal" class="modal" hidden>
   <div class="modal-card">
     <button id="closeModal" class="close" aria-label="Close">×</button>

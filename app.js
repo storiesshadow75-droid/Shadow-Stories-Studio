@@ -1,13 +1,10 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const KEY = "shadow-studio-pwa-v1"; // Preserve existing V1.8 browser data.
+const KEY = "shadow-studio-pwa-v1"; // Preserve existing V1.8/V1.9 browser data.
 const stages = ["Brief","Research","Script","Storyboard","Assets","Edit","Render","Quality check","Delivery"];
 let mode = "director", projects = [], events = [], currentProjectId = null;
 let settings = { defaultMode: "director" };
-
-function save() {
-  localStorage.setItem(KEY, JSON.stringify({mode, projects, events, settings}));
-}
+function save() { localStorage.setItem(KEY, JSON.stringify({mode, projects, events, settings})); }
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -40,8 +37,8 @@ function setView(name) {
 function renderMode() {
   $$(".mode").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
   $("#modeNote").textContent = mode==="director"
-    ? "Director mode: work pauses at approval gates. Final publishing always stays with you."
-    : "Autopilot is a workflow preference only. Provider tasks and automatic production are not connected yet.";
+    ? "Director mode: stages pause for your approval. Final publishing always stays with you."
+    : "Autopilot mode: the local tracker can advance without Director approval. Real provider tasks are not connected yet.";
 }
 function renderProjects() {
   $("#projects").innerHTML = projects.length ? projects.map(p=>`
@@ -62,6 +59,14 @@ function renderEvents() {
 function openProject(id) {
   const p=projects.find(x=>x.id===id); if(!p) return;
   currentProjectId=id;
+  let controls = "";
+  if (mode==="director" && p.status==="Awaiting approval") {
+    controls = '<button id="approveStage" class="primary wide">Approve current stage</button><button id="requestChanges" class="secondary wide">Request changes</button>';
+  } else if (mode==="director" && p.status==="Changes requested") {
+    controls = '<button id="resubmitStage" class="primary wide">Resubmit for approval</button>';
+  } else {
+    controls = '<button id="advanceStage" class="primary wide">'+(mode==="autopilot"?"Advance stage (Autopilot)":"Submit stage for approval")+'</button>';
+  }
   $("#projectWorkspace").innerHTML=`
     <div class="page-heading"><p class="eyebrow">${p.format==="short"?"SHORT · 9:16":"LONG · 16:9"}</p><h1>${escapeHtml(p.title)}</h1><p class="muted">Project workspace · saved in this browser</p></div>
     <section class="panel"><div class="section-head"><div><p class="eyebrow">CURRENT STATUS</p><h2>${escapeHtml(p.status)}</h2></div><span class="tag">${Number(p.progress)||0}%</span></div>
@@ -73,31 +78,49 @@ function openProject(id) {
     </section>
     <section class="panel"><p class="eyebrow">WORKSPACE ACTIONS</p><h2>Project controls</h2>
       <p class="muted">These controls update the local project tracker. They do not generate video or call AI services yet.</p>
-      ${mode==="director" && p.status==="Awaiting approval" ? '<button id="approveStage" class="primary wide">Approve current stage</button>' : ''}
-      <button id="advanceStage" class="primary wide">Advance stage (local tracker)</button>
-      <button id="renameProject" class="secondary wide">Rename project</button>
+      <div class="action-group">${controls}<button id="renameProject" class="secondary wide">Rename project</button></div>
+      ${p.status==="Changes requested"?'<p class="action-note">Changes were requested. After making the required changes outside this demo tracker, resubmit this stage for approval.</p>':''}
     </section>`;
-  $("#advanceStage").addEventListener("click",()=>advanceProject(id));
   const approveButton=$("#approveStage");
   if(approveButton) approveButton.addEventListener("click",()=>{
     const project=projects.find(x=>x.id===id); if(!project) return;
     project.status="Approved"; save(); log(`Approved current stage: ${project.title}`);
-    openProject(id); toast("Stage approved. You can now advance the local tracker.");
+    openProject(id); toast("Stage approved. You can now advance the tracker.");
   });
+  const requestButton=$("#requestChanges");
+  if(requestButton) requestButton.addEventListener("click",()=>{
+    const project=projects.find(x=>x.id===id); if(!project) return;
+    project.status="Changes requested"; save(); log(`Changes requested: ${project.title}`);
+    openProject(id); toast("Changes requested. Stage remains in place.");
+  });
+  const resubmitButton=$("#resubmitStage");
+  if(resubmitButton) resubmitButton.addEventListener("click",()=>{
+    const project=projects.find(x=>x.id===id); if(!project) return;
+    project.status="Awaiting approval"; save(); log(`Stage resubmitted for approval: ${project.title}`);
+    openProject(id); toast("Stage resubmitted for approval.");
+  });
+  const advanceButton=$("#advanceStage");
+  if(advanceButton) advanceButton.addEventListener("click",()=>advanceProject(id));
   $("#renameProject").addEventListener("click",()=>renameProject(id));
   setView("project");
 }
 function advanceProject(id) {
   const p=projects.find(x=>x.id===id); if(!p) return;
   if(p.stage>=8){toast("Delivery stage reached. Publishing is not connected.");return;}
-  if(mode==="director" && p.status!=="Approved") {
+  if(mode==="director") {
+    if(p.status==="Approved") {
+      p.stage++; p.progress=Math.round(p.stage/8*100);
+      p.status=p.stage===8?"Ready for delivery":"In progress";
+      save(); log(`Approved stage advanced: ${p.title} → ${stages[p.stage]}`);
+      openProject(id); toast("Approved stage advanced in local tracker."); return;
+    }
     p.status="Awaiting approval"; save(); openProject(id);
-    toast("Director gate: approve this stage first."); log(`Approval required: ${p.title}`); return;
+    toast("Director gate: review this stage first."); log(`Approval required: ${p.title}`); return;
   }
   p.stage++; p.progress=Math.round(p.stage/8*100);
   p.status=p.stage===8?"Ready for delivery":"In progress";
-  save(); log(`Local tracker advanced: ${p.title} → ${stages[p.stage]}`);
-  openProject(id); toast("Stage updated in local tracker.");
+  save(); log(`Autopilot tracker advanced: ${p.title} → ${stages[p.stage]}`);
+  openProject(id); toast("Autopilot advanced the local tracker.");
 }
 function renameProject(id) {
   const p=projects.find(x=>x.id===id); if(!p) return;
@@ -106,7 +129,7 @@ function renameProject(id) {
   if(!next.trim()){toast("Project title cannot be empty.");return;}
   p.title=next.trim().slice(0,80); save(); log(`Renamed project: ${p.title}`); openProject(id);
 }
-$$(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;save();renderMode();log(`Mode changed to ${mode}`);}));
+$$(".mode").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;save();renderMode();log(`Mode changed to ${mode}`);if(currentProjectId)openProject(currentProjectId);}));
 $("#newProject").addEventListener("click",()=>{$("#modal").hidden=false;$("#projectTitle").focus();});
 $("#closeModal").addEventListener("click",()=>$("#modal").hidden=true);
 $("#createProject").addEventListener("click",()=>{
